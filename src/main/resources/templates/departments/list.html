@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{layout/layout :: layout(~{::title}, ~{::main})}">
+<head><title>Departments | PeopleDesk</title></head>
+<body>
+<main>
+  <div class="card mb-3" sec:authorize="hasRole('ADMIN')"><div class="card-body">
+    <form th:action="@{/departments}" method="post" class="row g-2 align-items-end needs-validation" novalidate>
+      <div class="col-md-6"><label class="form-label required" for="name">New department</label>
+        <input id="name" name="name" class="form-control" maxlength="100" required></div>
+      <div class="col-auto"><button class="btn btn-primary">Add department</button></div>
+    </form>
+  </div></div>
+  <div class="card"><div class="table-responsive">
+    <table class="table mb-0 align-middle">
+      <thead><tr><th>Department</th><th>Active employees</th><th>Status</th><th sec:authorize="hasRole('ADMIN')">Actions</th></tr></thead>
+      <tbody>
+        <tr th:each="r : ${rows}">
+          <td>
+            <span th:text="${r.department.name}">IT</span>
+          </td>
+          <td><a th:href="@{/employees(departmentId=${r.department.id},status='ACTIVE')}" th:text="${r.activeEmployees}">0</a></td>
+          <td><span class="badge" th:classappend="${r.department.active} ? 'text-bg-success' : 'text-bg-secondary'" th:text="${r.department.active ? 'Active' : 'Inactive'}">Active</span></td>
+          <td sec:authorize="hasRole('ADMIN')">
+            <div class="d-flex flex-wrap gap-2">
+              <form th:action="@{/departments/{id}/rename(id=${r.department.id})}" method="post" class="d-flex gap-1">
+                <input name="name" class="form-control form-control-sm" th:value="${r.department.name}" maxlength="100" required aria-label="Department name">
+                <button class="btn btn-sm btn-outline-primary">Rename</button>
+              </form>
+              <form th:action="@{/departments/{id}/active(id=${r.department.id})}" method="post"
+                    th:attr="data-confirm=${r.department.active ? 'Deactivate this department?' : 'Activate this department?'}">
+                <input type="hidden" name="active" th:value="${!r.department.active}">
+                <button class="btn btn-sm" th:classappend="${r.department.active} ? 'btn-outline-danger' : 'btn-outline-success'" th:text="${r.department.active ? 'Deactivate' : 'Activate'}">Deactivate</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div></div>
+</main>
+</body>
+</html>

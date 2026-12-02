@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{layout/layout :: layout(~{::title}, ~{::main})}">
+<head><title>Correct attendance | PeopleDesk</title></head>
+<body>
+<main>
+  <div class="card" style="max-width:640px"><div class="card-body">
+    <p class="text-muted">Every change needs a reason and is saved in the activity log with who made it and when.</p>
+    <form th:action="@{/attendance/correct}" th:object="${form}" method="post" class="needs-validation" novalidate>
+      <div class="mb-3"><label class="form-label required" for="employeeId">Employee</label>
+        <select id="employeeId" th:field="*{employeeId}" class="form-select" required>
+          <option value="">Choose...</option>
+          <option th:each="e : ${employees}" th:value="${e.id}" th:text="${e.fullName + ' (' + e.employeeCode + ')'}"></option></select>
+        <div class="text-danger small" th:if="${#fields.hasErrors('employeeId')}" th:errors="*{employeeId}"></div></div>
+      <div class="row g-3 mb-3">
+        <div class="col-md-6"><label class="form-label required" for="workDate">Date</label>
+          <input id="workDate" type="date" th:field="*{workDate}" class="form-control" required th:max="${#temporals.format(#temporals.createToday(), 'yyyy-MM-dd')}">
+          <div class="text-danger small" th:if="${#fields.hasErrors('workDate')}" th:errors="*{workDate}"></div></div>
+        <div class="col-md-6"><label class="form-label required" for="status">Status</label>
+          <select id="status" th:field="*{status}" class="form-select" required>
+            <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.label}"></option></select></div>
+      </div>
+      <div class="row g-3 mb-3">
+        <div class="col-md-6"><label class="form-label" for="checkInTime">Check-in time</label><input id="checkInTime" type="time" th:field="*{checkInTime}" class="form-control"></div>
+        <div class="col-md-6"><label class="form-label" for="checkOutTime">Check-out time</label><input id="checkOutTime" type="time" th:field="*{checkOutTime}" class="form-control"></div>
+      </div>
+      <div class="mb-3"><label class="form-label required" for="reason">Reason for change</label>
+        <input id="reason" th:field="*{reason}" class="form-control" maxlength="300" required>
+        <div class="text-danger small" th:if="${#fields.hasErrors('reason')}" th:errors="*{reason}"></div></div>
+      <button class="btn btn-primary">Save attendance</button>
+      <a class="btn btn-outline-secondary" th:href="@{/attendance}">Cancel</a>
+    </form>
+  </div></div>
+</main>
+</body>
+</html>

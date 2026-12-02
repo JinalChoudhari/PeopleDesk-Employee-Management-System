@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{layout/layout :: layout(~{::title}, ~{::main})}">
+<head><title>Payslip | PeopleDesk</title></head>
+<body>
+<main>
+  <div class="d-flex gap-2 justify-content-end mb-3 no-print">
+    <button type="button" class="btn btn-outline-primary" onclick="window.print()"><i class="bi bi-printer"></i> Print</button>
+    <a class="btn btn-primary" th:href="@{/payslips/{id}/pdf(id=${payroll.id})}"><i class="bi bi-download"></i> Download PDF</a>
+  </div>
+  <div class="card" style="max-width:720px"><div class="card-body p-4">
+    <h2 class="h4 mb-0" th:text="${companyName}">PeopleDesk</h2>
+    <div class="text-muted mb-3">Payslip for <strong th:text="${payroll.monthLabel}">November 2026</strong></div>
+    <dl class="row">
+      <dt class="col-sm-4">Employee</dt><dd class="col-sm-8" th:text="${payroll.employee.fullName}"></dd>
+      <dt class="col-sm-4">Employee ID</dt><dd class="col-sm-8" th:text="${payroll.employee.employeeCode}"></dd>
+      <dt class="col-sm-4">Department</dt><dd class="col-sm-8" th:text="${payroll.employee.department.name}"></dd>
+      <dt class="col-sm-4">Designation</dt><dd class="col-sm-8" th:text="${payroll.employee.designation ?: '-'}"></dd>
+    </dl>
+    <table class="table">
+      <tbody>
+        <tr><td>Gross salary</td><td class="text-end" th:text="'Rs. ' + ${#numbers.formatDecimal(payroll.grossSalary, 1, 'COMMA', 2, 'POINT')}"></td></tr>
+        <tr><td>Total deductions</td><td class="text-end" th:text="'Rs. ' + ${#numbers.formatDecimal(payroll.deductions, 1, 'COMMA', 2, 'POINT')}"></td></tr>
+        <tr class="fw-bold table-light"><td>Net pay</td><td class="text-end" th:text="'Rs. ' + ${#numbers.formatDecimal(payroll.netPay, 1, 'COMMA', 2, 'POINT')}"></td></tr>
+      </tbody>
+    </table>
+    <p class="small text-muted mb-0" th:if="${payroll.deductionNotes != null}" th:text="'Deduction notes: ' + ${payroll.deductionNotes}"></p>
+    <p class="small text-muted mt-3 mb-0">This is a system-generated payslip.</p>
+  </div></div>
+</main>
+</body>
+</html>

@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{layout/layout :: layout(~{::title}, ~{::main})}">
+<head><title>Reports | PeopleDesk</title></head>
+<body>
+<main>
+  <div class="row g-3">
+    <div class="col-md-6 col-xl-4" th:each="t : ${types}" th:if="${!t.adminOnly or me.admin}">
+      <a class="stat" th:href="@{/reports/{k}(k=${t.key})}">
+        <span class="stat-value h4" th:text="${t.title}">Report</span>
+        <span class="stat-note" th:text="${t.description}">Description</span>
+      </a>
+    </div>
+  </div>
+</main>
+</body>
+</html>

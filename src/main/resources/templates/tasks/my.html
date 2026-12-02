@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{layout/layout :: layout(~{::title}, ~{::main})}">
+<head><title>My tasks | PeopleDesk</title></head>
+<body>
+<main>
+  <div class="alert alert-warning" th:if="${!hasProfile}">Your account is not linked to an employee profile, so no tasks can be assigned to you.</div>
+  <div th:if="${hasProfile}">
+    <form th:action="@{/tasks/my}" method="get" class="d-flex gap-2 mb-3" style="max-width:360px">
+      <select name="status" class="form-select" aria-label="Status"><option value="">All statuses</option>
+        <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.label}" th:selected="${s == status}"></option></select>
+      <button class="btn btn-primary">Filter</button>
+    </form>
+    <div class="card">
+      <div class="table-responsive"><table class="table table-hover mb-0 align-middle">
+        <thead><tr><th>Task</th><th>Assigned by</th><th>Due</th><th>Priority</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr th:each="t : ${page.content}">
+            <td><a th:href="@{/tasks/{id}(id=${t.id})}" th:text="${t.title}">Title</a></td>
+            <td th:text="${t.assignedBy.displayName}"></td>
+            <td th:text="${#temporals.format(t.dueDate, 'dd MMM yyyy')}"></td>
+            <td><span th:replace="~{fragments/common :: priorityBadge(${t.priority})}"></span></td>
+            <td><span th:replace="~{fragments/common :: taskBadge(${t})}"></span></td>
+          </tr>
+        </tbody>
+      </table></div>
+      <div class="empty-state" th:if="${page.empty}"><i class="bi bi-check2-all"></i>No tasks here.</div>
+    </div>
+    <div th:replace="~{fragments/common :: pager(${page}, ${pagerUrl})}"></div>
+  </div>
+</main>
+</body>
+</html>

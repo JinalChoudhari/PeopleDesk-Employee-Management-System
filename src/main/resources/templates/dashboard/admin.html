@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{layout/layout :: layout(~{::title}, ~{::main})}">
+<head><title>Dashboard | PeopleDesk</title></head>
+<body>
+<main>
+  <div th:replace="~{fragments/common :: management}"></div>
+</main>
+</body>
+</html>

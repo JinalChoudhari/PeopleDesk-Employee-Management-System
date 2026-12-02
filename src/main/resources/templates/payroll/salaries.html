@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{layout/layout :: layout(~{::title}, ~{::main})}">
+<head><title>Salaries | PeopleDesk</title></head>
+<body>
+<main>
+  <p class="text-muted">Basic monthly gross salary per active employee. Only Admins can see or change this.</p>
+  <div class="card"><div class="table-responsive"><table class="table mb-0 align-middle">
+    <thead><tr><th>Employee</th><th>Department</th><th>Gross salary (monthly)</th><th style="min-width:260px">Set / change</th></tr></thead>
+    <tbody>
+      <tr th:each="r : ${rows}">
+        <td><span th:text="${r.employee.fullName}">Name</span><div class="small text-muted" th:text="${r.employee.employeeCode}"></div></td>
+        <td th:text="${r.employee.department.name}"></td>
+        <td th:text="${r.grossSalary != null ? #numbers.formatDecimal(r.grossSalary, 1, 'COMMA', 2, 'POINT') : 'Not set'}">0.00</td>
+        <td>
+          <form th:action="@{/payroll/salaries}" method="post" class="d-flex gap-1">
+            <input type="hidden" name="employeeId" th:value="${r.employee.id}">
+            <input name="grossSalary" type="number" step="0.01" min="0.01" max="99999999.99" class="form-control form-control-sm" style="width:150px" th:value="${r.grossSalary}" required aria-label="Gross salary">
+            <button class="btn btn-sm btn-outline-primary">Save</button>
+          </form>
+        </td>
+      </tr>
+    </tbody>
+  </table></div>
+  <div class="empty-state" th:if="${#lists.isEmpty(rows)}"><i class="bi bi-people"></i>No active employees yet.</div></div>
+</main>
+</body>
+</html>

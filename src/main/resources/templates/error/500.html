@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{layout/layout :: layout(~{::title}, ~{::main})}">
+<head><title>Something went wrong | PeopleDesk</title></head>
+<body>
+<main>
+  <div class="card"><div class="empty-state">
+    <i class="bi bi-exclamation-octagon"></i><h2 class="h5">Something went wrong</h2><p>An unexpected error occurred. Please try again, or contact your administrator if it continues.</p>
+    <a class="btn btn-primary" th:href="@{/dashboard}">Back to dashboard</a>
+  </div></div>
+</main>
+</body>
+</html>

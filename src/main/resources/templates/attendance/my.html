@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{layout/layout :: layout(~{::title}, ~{::main})}">
+<head><title>My attendance | PeopleDesk</title></head>
+<body>
+<main>
+  <div class="alert alert-warning" th:if="${!hasProfile}">Your account is not linked to an employee profile, so there is no attendance to show.</div>
+  <div th:if="${hasProfile}">
+    <div class="row g-3 mb-3">
+      <div class="col-lg-4"><div th:replace="~{fragments/common :: checkCard('me')}"></div></div>
+      <div class="col-lg-8"><div class="card h-100"><div class="card-body">
+        <h2 class="h6 text-muted mb-3">Summary for <span th:text="${month}">2026-11</span></h2>
+        <div class="d-flex flex-wrap gap-4">
+          <div th:each="e : ${summary}"><div class="stat-value" th:text="${e.value}">0</div><div class="text-muted small" th:text="${e.key}">label</div></div>
+        </div>
+      </div></div></div>
+    </div>
+    <div class="card">
+      <div class="card-body d-flex justify-content-between align-items-center">
+        <a class="btn btn-sm btn-outline-secondary" th:href="@{/attendance/me(month=${prevMonth})}"><i class="bi bi-chevron-left"></i> Previous</a>
+        <strong th:text="${month}">2026-11</strong>
+        <a class="btn btn-sm btn-outline-secondary" th:if="${nextMonth != null}" th:href="@{/attendance/me(month=${nextMonth})}">Next <i class="bi bi-chevron-right"></i></a>
+        <span th:if="${nextMonth == null}"></span>
+      </div>
+      <div class="table-responsive"><table class="table mb-0">
+        <thead><tr><th>Date</th><th>Status</th><th>Check in</th><th>Check out</th><th>Worked</th><th>Flags</th></tr></thead>
+        <tbody>
+          <tr th:each="r : ${rows}">
+            <td th:text="${#temporals.format(r.date, 'EEE, dd MMM')}">Mon, 02 Nov</td>
+            <td th:if="${r.record != null}"><span th:replace="~{fragments/common :: attBadge(${r.record})}"></span></td>
+            <td th:if="${r.record == null}" class="text-muted" th:text="${r.note}">No record</td>
+            <td th:text="${r.record != null and r.record.checkIn != null ? #temporals.format(r.record.checkIn, 'HH:mm') : ''}"></td>
+            <td th:text="${r.record != null and r.record.checkOut != null ? #temporals.format(r.record.checkOut, 'HH:mm') : ''}"></td>
+            <td th:text="${r.record != null ? r.record.workedHours : ''}"></td>
+            <td><span class="badge text-bg-warning" th:if="${r.record != null and r.record.late}">Late</span>
+                <span class="badge text-bg-warning" th:if="${r.record != null and r.record.earlyLeave}">Early leave</span>
+                <span class="badge text-bg-light border" th:if="${r.record != null and r.record.correctedBy != null}" th:title="${r.record.correctionReason}">Corrected</span></td>
+          </tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+</main>
+</body>
+</html>

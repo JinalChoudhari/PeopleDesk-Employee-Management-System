@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/auth :: layout(~{::title}, ~{::main})}">
+<head><title>Verification | PeopleDesk</title></head>
+<body>
+<main>
+  <p class="text-muted">We emailed a 6-digit code to <strong th:text="${maskedEmail}">a***@example.com</strong>. It is valid for 5 minutes.</p>
+  <form th:action="@{/login/otp}" method="post" class="needs-validation" novalidate>
+    <div class="mb-3">
+      <label for="code" class="form-label">Verification code</label>
+      <input id="code" name="code" class="form-control form-control-lg text-center" inputmode="numeric" autocomplete="one-time-code"
+             pattern="[0-9]{6}" maxlength="6" required autofocus>
+      <div class="invalid-feedback">Enter the 6-digit code.</div>
+    </div>
+    <button class="btn btn-primary w-100">Verify and continue</button>
+  </form>
+  <div class="d-flex justify-content-between mt-3">
+    <form th:action="@{/login/otp/resend}" method="post"><button class="btn btn-link p-0">Resend code</button></form>
+    <form th:action="@{/logout}" method="post"><button class="btn btn-link p-0 text-danger">Cancel and sign out</button></form>
+  </div>
+</main>
+</body>
+</html>

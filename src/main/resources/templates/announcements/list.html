@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{layout/layout :: layout(~{::title}, ~{::main})}">
+<head><title>Announcements | PeopleDesk</title></head>
+<body>
+<main>
+  <div class="d-flex justify-content-end mb-3" sec:authorize="hasAnyRole('ADMIN','HR')">
+    <a class="btn btn-primary" th:href="@{/announcements/new}"><i class="bi bi-megaphone"></i> New announcement</a>
+  </div>
+  <div class="card mb-3" th:each="a : ${page.content}"><div class="card-body">
+    <div class="d-flex justify-content-between flex-wrap gap-2">
+      <h2 class="h6 mb-0" th:text="${a.title}">Title</h2>
+      <span class="badge text-bg-light border" th:text="${a.department == null ? 'Company-wide' : a.department.name}">Scope</span>
+    </div>
+    <div class="small text-muted mb-2" th:text="${#temporals.format(a.createdAt, 'dd MMM yyyy, HH:mm') + ' · ' + a.createdBy.displayName}">meta</div>
+    <p class="mb-0" style="white-space:pre-line" th:text="${a.message}">Message</p>
+  </div></div>
+  <div class="card" th:if="${page.empty}"><div class="empty-state"><i class="bi bi-megaphone"></i>No announcements yet.</div></div>
+  <div th:replace="~{fragments/common :: pager(${page}, ${pagerUrl})}"></div>
+</main>
+</body>
+</html>

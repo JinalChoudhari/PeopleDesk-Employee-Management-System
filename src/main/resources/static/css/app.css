@@ -1,0 +1,68 @@
+:root {
+  --pd-navy: #172554;
+  --pd-blue: #2563EB;
+  --pd-bg: #F1F5F9;
+  --pd-card: #FFFFFF;
+  --pd-green: #16A34A;
+  --pd-red: #DC2626;
+  --pd-border: #E2E8F0;
+  --pd-sidebar-w: 248px;
+}
+body { background: var(--pd-bg); color: #1e293b; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--pd-blue); }
+.btn-primary { --bs-btn-bg: var(--pd-blue); --bs-btn-border-color: var(--pd-blue); --bs-btn-hover-bg: #1d4ed8; --bs-btn-hover-border-color: #1d4ed8; }
+.btn-outline-primary { --bs-btn-color: var(--pd-blue); --bs-btn-border-color: var(--pd-blue); --bs-btn-hover-bg: var(--pd-blue); --bs-btn-hover-border-color: var(--pd-blue); }
+.btn-success { --bs-btn-bg: var(--pd-green); --bs-btn-border-color: var(--pd-green); }
+.btn-danger { --bs-btn-bg: var(--pd-red); --bs-btn-border-color: var(--pd-red); }
+.btn:focus-visible, .form-control:focus, .form-select:focus { box-shadow: 0 0 0 .2rem rgba(37, 99, 235, .25); }
+
+.app-shell { display: flex; min-height: 100vh; }
+.sidebar { width: var(--pd-sidebar-w); background: var(--pd-navy); color: #cbd5e1; position: fixed; inset: 0 auto 0 0; overflow-y: auto; z-index: 1040; padding-bottom: 1.5rem; }
+.sidebar .brand { display: flex; align-items: center; gap: .6rem; padding: 1.1rem 1.25rem; font-size: 1.15rem; font-weight: 700; color: #fff; text-decoration: none; }
+.sidebar .nav-link { color: #cbd5e1; padding: .5rem 1.25rem; display: flex; align-items: center; gap: .65rem; border-left: 3px solid transparent; }
+.sidebar .nav-link:hover { background: rgba(255,255,255,.07); color: #fff; }
+.sidebar .nav-link.active { background: rgba(37,99,235,.28); color: #fff; border-left-color: #60a5fa; }
+.nav-heading { padding: 1rem 1.25rem .25rem; font-size: .75rem; color: #93a3c4; letter-spacing: .03em; }
+
+.app-main { flex: 1; margin-left: var(--pd-sidebar-w); min-width: 0; display: flex; flex-direction: column; }
+.topbar { display: flex; align-items: center; gap: .75rem; background: var(--pd-card); border-bottom: 1px solid var(--pd-border); padding: .6rem 1.25rem; position: sticky; top: 0; z-index: 1030; }
+.page-title { font-size: 1.15rem; font-weight: 600; margin: 0; color: var(--pd-navy); }
+.content { padding: 1.25rem; max-width: 1280px; width: 100%; }
+
+.card { border: 1px solid var(--pd-border); border-radius: .6rem; box-shadow: 0 1px 2px rgba(15, 23, 42, .04); }
+.table > :not(caption) > * > * { padding: .65rem .75rem; }
+.table thead th { font-weight: 600; color: #475569; background: #f8fafc; white-space: nowrap; }
+.empty-state { text-align: center; padding: 2.5rem 1rem; color: #64748b; }
+.empty-state i { font-size: 2rem; display: block; margin-bottom: .5rem; }
+
+.stat { display: block; background: var(--pd-card); border: 1px solid var(--pd-border); border-radius: .6rem; padding: 1rem 1.1rem; text-decoration: none; color: inherit; height: 100%; }
+.stat:hover { border-color: var(--pd-blue); }
+.stat-label { display: block; color: #64748b; font-size: .85rem; }
+.stat-value { display: block; font-size: 1.9rem; font-weight: 700; color: var(--pd-navy); line-height: 1.2; }
+.stat-note { display: block; color: #64748b; font-size: .8rem; }
+
+.notif-menu { width: 340px; max-width: 92vw; max-height: 70vh; overflow-y: auto; }
+.notif-item { white-space: normal; border-bottom: 1px solid var(--pd-border); }
+.notif-item.unread { background: #eff6ff; }
+
+.avatar { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; background: #e2e8f0; display: inline-flex; align-items: center; justify-content: center; font-size: 2.5rem; color: #94a3b8; }
+.form-label { font-weight: 500; }
+.required::after { content: " *"; color: var(--pd-red); }
+
+.auth-body { background: var(--pd-navy); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+.auth-card { background: #fff; border-radius: .75rem; padding: 2rem; width: 100%; max-width: 420px; }
+.auth-brand { font-size: 1.4rem; font-weight: 700; color: var(--pd-navy); margin-bottom: 1.25rem; }
+
+@media (max-width: 991.98px) {
+  .sidebar { transform: translateX(-100%); transition: transform .2s ease; }
+  .sidebar.open { transform: translateX(0); }
+  .app-main { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .sidebar { transition: none; } }
+
+@media print {
+  .sidebar, .topbar, .no-print, .alert { display: none !important; }
+  .app-main { margin-left: 0; }
+  body { background: #fff; }
+  .card { border: 0; box-shadow: none; }
+}

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{layout/layout :: layout(~{::title}, ~{::main})}">
+<head><title>Payroll | PeopleDesk</title></head>
+<body>
+<main>
+  <div class="d-flex flex-wrap gap-2 justify-content-end mb-3">
+    <a class="btn btn-outline-primary" th:href="@{/payroll/salaries}"><i class="bi bi-wallet2"></i> Salaries</a>
+    <a class="btn btn-primary" th:href="@{/payroll/generate}"><i class="bi bi-cash-coin"></i> Generate payroll</a>
+  </div>
+  <div class="card mb-3"><div class="card-body">
+    <form th:action="@{/payroll}" method="get" class="row g-2 align-items-end">
+      <div class="col-md-3"><label class="form-label" for="month">Month</label><input id="month" type="month" name="month" class="form-control" th:value="${month}"></div>
+      <div class="col-md-4"><label class="form-label" for="employeeId">Employee</label><select id="employeeId" name="employeeId" class="form-select"><option value="">All</option>
+        <option th:each="e : ${employees}" th:value="${e.id}" th:text="${e.fullName}" th:selected="${e.id == employeeId}"></option></select></div>
+      <div class="col-md-3 d-flex gap-2"><button class="btn btn-primary">Filter</button><a class="btn btn-outline-secondary" th:href="@{/payroll}">Reset</a></div>
+    </form>
+  </div></div>
+  <div class="card">
+    <div class="table-responsive"><table class="table mb-0 align-middle">
+      <thead><tr><th>Month</th><th>Employee</th><th class="text-end">Gross</th><th style="min-width:260px">Deductions</th><th class="text-end">Net pay</th><th></th></tr></thead>
+      <tbody>
+        <tr th:each="p : ${page.content}">
+          <td th:text="${p.monthLabel}">November 2026</td>
+          <td><span th:text="${p.employee.fullName}">Name</span><div class="small text-muted" th:text="${p.employee.employeeCode}"></div></td>
+          <td class="text-end" th:text="${#numbers.formatDecimal(p.grossSalary, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+          <td>
+            <form th:action="@{/payroll/{id}/deductions(id=${p.id})}" method="post" class="d-flex gap-1">
+              <input name="deductions" type="number" step="0.01" min="0" class="form-control form-control-sm" style="width:110px" th:value="${p.deductions}" aria-label="Deductions">
+              <input name="notes" class="form-control form-control-sm" maxlength="300" th:value="${p.deductionNotes}" placeholder="Notes" aria-label="Deduction notes">
+              <button class="btn btn-sm btn-outline-primary">Save</button>
+            </form>
+          </td>
+          <td class="text-end fw-semibold" th:text="${#numbers.formatDecimal(p.netPay, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+          <td class="text-end"><a class="btn btn-sm btn-outline-secondary" th:href="@{/payslips/{id}(id=${p.id})}">Payslip</a></td>
+        </tr>
+      </tbody>
+    </table></div>
+    <div class="empty-state" th:if="${page.empty}"><i class="bi bi-cash-stack"></i>No payroll records yet. Set salaries, then generate payroll.</div>
+  </div>
+  <div th:replace="~{fragments/common :: pager(${page}, ${pagerUrl})}"></div>
+</main>
+</body>
+</html>

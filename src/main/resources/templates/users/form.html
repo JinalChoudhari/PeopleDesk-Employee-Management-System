@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{layout/layout :: layout(~{::title}, ~{::main})}">
+<head><title>Create account | PeopleDesk</title></head>
+<body>
+<main>
+  <div class="card" style="max-width:640px"><div class="card-body">
+    <p class="text-muted">No password is typed here. The user receives an email link (valid for 24 hours) to set their own password.</p>
+    <form th:action="@{/users}" th:object="${form}" method="post" class="needs-validation" novalidate>
+      <div class="mb-3">
+        <label class="form-label" for="employeeId">Employee</label>
+        <select id="employeeId" th:field="*{employeeId}" class="form-select">
+          <option value="">No employee (stand-alone Admin only)</option>
+          <option th:each="e : ${employeesWithoutAccount}" th:value="${e.id}" th:text="${e.fullName + ' (' + e.employeeCode + ')'}"></option>
+        </select>
+        <div class="form-text">Required for HR and Employee accounts. Only active employees without an account are listed.</div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label required" for="username">Username</label>
+        <input id="username" th:field="*{username}" class="form-control" required pattern="^[A-Za-z0-9._-]{3,40}$">
+        <div class="text-danger small" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="email">Email (only for an Admin without an employee; it will be verified by a code)</label>
+        <input id="email" type="email" th:field="*{email}" class="form-control" data-verify-channel="EMAIL">
+      </div>
+      <div class="mb-3">
+        <label class="form-label required" for="role">Role</label>
+        <select id="role" th:field="*{role}" class="form-select" required>
+          <option value="">Choose...</option>
+          <option th:each="r : ${roles}" th:value="${r}" th:text="${r.label}"></option>
+        </select>
+        <div class="text-danger small" th:if="${#fields.hasErrors('role')}" th:errors="*{role}"></div>
+      </div>
+      <button class="btn btn-primary">Create account</button>
+      <a class="btn btn-outline-secondary" th:href="@{/users}">Cancel</a>
+    </form>
+  </div></div>
+</main>
+</body>
+</html>

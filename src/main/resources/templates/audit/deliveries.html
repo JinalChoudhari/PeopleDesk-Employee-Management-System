@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{layout/layout :: layout(~{::title}, ~{::main})}">
+<head><title>Delivery log | PeopleDesk</title></head>
+<body>
+<main>
+  <ul class="nav nav-pills mb-3"><li class="nav-item"><a class="nav-link" th:href="@{/audit}">Activity log</a></li>
+    <li class="nav-item"><a class="nav-link active" th:href="@{/audit/deliveries}">SMS and email delivery</a></li></ul>
+  <p class="text-muted small">SUBMITTED means the provider accepted the message. MOCK means test mode, nothing was sent. FAILED shows the provider's error.</p>
+  <div class="card"><div class="table-responsive"><table class="table mb-0 align-middle">
+    <thead><tr><th>When</th><th>Channel</th><th>Recipient</th><th>Event</th><th>Status</th><th>Provider response</th></tr></thead>
+    <tbody><tr th:each="l : ${page.content}">
+      <td class="text-nowrap" th:text="${#temporals.format(l.createdAt, 'dd MMM yyyy, HH:mm')}"></td>
+      <td th:text="${l.channel}"></td><td th:text="${l.recipient}"></td><td th:text="${l.eventType}"></td>
+      <td><span class="badge" th:classappend="${l.status == 'FAILED'} ? 'text-bg-danger' : (${l.status == 'SUBMITTED'} ? 'text-bg-success' : 'text-bg-secondary')" th:text="${l.status}"></span></td>
+      <td class="small" th:text="${l.providerResponse}"></td></tr></tbody>
+  </table></div>
+  <div class="empty-state" th:if="${page.empty}"><i class="bi bi-send"></i>No SMS or email attempts yet.</div></div>
+  <div th:replace="~{fragments/common :: pager(${page}, ${pagerUrl})}"></div>
+</main>
+</body>
+</html>

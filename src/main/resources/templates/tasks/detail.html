@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{layout/layout :: layout(~{::title}, ~{::main})}">
+<head><title>Task | PeopleDesk</title></head>
+<body>
+<main>
+  <div class="row g-3">
+    <div class="col-lg-7"><div class="card"><div class="card-body">
+      <div class="d-flex justify-content-between align-items-start">
+        <h2 class="h5" th:text="${task.title}">Title</h2>
+        <div><span th:replace="~{fragments/common :: taskBadge(${task})}"></span> <span th:replace="~{fragments/common :: priorityBadge(${task.priority})}"></span></div>
+      </div>
+      <p class="text-muted" th:text="${task.description ?: 'No description.'}"></p>
+      <dl class="row mb-0">
+        <dt class="col-sm-4">Assigned to</dt><dd class="col-sm-8" th:text="${task.assignedTo.fullName}"></dd>
+        <dt class="col-sm-4">Assigned by</dt><dd class="col-sm-8" th:text="${task.assignedBy.displayName}"></dd>
+        <dt class="col-sm-4">Start date</dt><dd class="col-sm-8" th:text="${#temporals.format(task.startDate, 'dd MMM yyyy')}"></dd>
+        <dt class="col-sm-4">Due date</dt><dd class="col-sm-8" th:text="${#temporals.format(task.dueDate, 'dd MMM yyyy')}"></dd>
+        <dt class="col-sm-4" th:if="${task.completedAt != null}">Completed</dt><dd class="col-sm-8" th:if="${task.completedAt != null}" th:text="${#temporals.format(task.completedAt, 'dd MMM yyyy, HH:mm')}"></dd>
+      </dl>
+    </div></div>
+    <div class="card mt-3"><div class="card-body">
+      <h2 class="h6 text-muted">Update progress</h2>
+      <form th:action="@{/tasks/{id}/update(id=${task.id})}" method="post" class="row g-2">
+        <div class="col-md-4"><label class="form-label" for="status">Status</label><select id="status" name="status" class="form-select">
+          <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.label}" th:selected="${s == task.status}"></option></select></div>
+        <div class="col-md-8"><label class="form-label" for="comment">Comment</label><input id="comment" name="comment" class="form-control" maxlength="500" placeholder="Optional note"></div>
+        <div class="col-12"><button class="btn btn-primary">Save update</button></div>
+      </form>
+    </div></div></div>
+    <div class="col-lg-5"><div class="card"><div class="card-body">
+      <h2 class="h6 text-muted">History</h2>
+      <div th:each="h : ${history}" class="border-bottom py-2">
+        <div class="small text-muted" th:text="${#temporals.format(h.createdAt, 'dd MMM yyyy, HH:mm') + ' · ' + h.updatedBy.displayName}">when</div>
+        <div th:if="${h.newStatus != null}"><span th:text="${h.oldStatus != null ? h.oldStatus.label + ' to ' + h.newStatus.label : 'Status: ' + h.newStatus.label}">status</span></div>
+        <div th:if="${h.comment != null}" th:text="${h.comment}">comment</div>
+      </div>
+    </div></div></div>
+  </div>
+</main>
+</body>
+</html>

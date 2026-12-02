@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{layout/layout :: layout(~{::title}, ~{::main})}">
+<head><title>Leave requests | PeopleDesk</title></head>
+<body>
+<main th:with="filterAction=@{/leave/manage}">
+  <div class="card mb-3"><div class="card-body">
+    <form th:action="${filterAction}" method="get" class="row g-2 align-items-end">
+      <div class="col-md-3"><label class="form-label" for="status">Status</label><select id="status" name="status" class="form-select"><option value="">All</option>
+        <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.label}" th:selected="${s == status}"></option></select></div>
+      <div class="col-md-3"><label class="form-label" for="type">Leave type</label><select id="type" name="type" class="form-select"><option value="">All</option>
+        <option th:each="t : ${types}" th:value="${t}" th:text="${t.label}" th:selected="${t == type}"></option></select></div>
+      <div class="col-md-2"><label class="form-label" for="from">From</label><input id="from" type="date" name="from" class="form-control" th:value="${from}"></div>
+      <div class="col-md-2"><label class="form-label" for="to">To</label><input id="to" type="date" name="to" class="form-control" th:value="${to}"></div>
+      <div class="col-md-2"><button class="btn btn-primary">Filter</button></div>
+    </form></div></div>
+  <div class="card">
+    <div class="table-responsive"><table class="table mb-0 align-middle">
+      <thead><tr><th>Employee</th><th>Type</th><th>Dates</th><th>Days</th><th>Reason</th><th>Status</th><th style="min-width:260px">Decision</th></tr></thead>
+      <tbody>
+        <tr th:each="l : ${page.content}">
+          <td><span th:text="${l.employee.fullName}">Name</span><div class="small text-muted" th:text="${l.employee.department.name}"></div></td>
+          <td th:text="${l.leaveType.label}"></td>
+          <td th:text="${#temporals.format(l.startDate, 'dd MMM') + ' - ' + #temporals.format(l.endDate, 'dd MMM yyyy')}"></td>
+          <td th:text="${l.days}"></td>
+          <td th:text="${l.reason}"></td>
+          <td><span th:replace="~{fragments/common :: leaveBadge(${l.status})}"></span></td>
+          <td>
+            <form th:if="${l.status.name() == 'PENDING' and (me.employeeId == null or me.employeeId != l.employee.id)}" th:action="@{/leave/{id}/decision(id=${l.id})}" method="post" class="d-flex flex-column gap-1">
+              <input name="comment" class="form-control form-control-sm" maxlength="300" placeholder="Comment (required to reject)" aria-label="Decision comment">
+              <div class="d-flex gap-1">
+                <button name="action" value="approve" class="btn btn-sm btn-success">Approve</button>
+                <button name="action" value="reject" class="btn btn-sm btn-danger" data-require-comment>Reject</button>
+              </div>
+            </form>
+            <span th:if="${l.status.name() == 'PENDING' and me.employeeId != null and me.employeeId == l.employee.id}" class="small text-muted">Your own request: another approver must decide.</span>
+            <div th:if="${l.status.name() != 'PENDING'}" class="small"><span th:text="${l.decisionComment}"></span>
+              <div class="text-muted" th:if="${l.decidedBy != null}" th:text="'by ' + ${l.decidedBy}"></div></div>
+          </td>
+        </tr>
+      </tbody>
+    </table></div>
+    <div class="empty-state" th:if="${page.empty}"><i class="bi bi-inbox"></i>No leave requests match these filters.</div>
+  </div>
+  <div th:replace="~{fragments/common :: pager(${page}, ${pagerUrl})}"></div>
+</main>
+</body>
+</html>

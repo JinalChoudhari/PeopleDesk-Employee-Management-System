@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{layout/layout :: layout(~{::title}, ~{::main})}">
+<head><title>Assign task | PeopleDesk</title></head>
+<body>
+<main>
+  <div class="card" style="max-width:720px"><div class="card-body">
+    <form th:action="@{/tasks}" th:object="${form}" method="post" class="needs-validation" novalidate>
+      <div class="mb-3"><label class="form-label required" for="title">Title</label><input id="title" th:field="*{title}" class="form-control" maxlength="150" required>
+        <div class="text-danger small" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></div></div>
+      <div class="mb-3"><label class="form-label" for="description">Description</label><textarea id="description" th:field="*{description}" class="form-control" rows="3" maxlength="1000"></textarea></div>
+      <div class="mb-3"><label class="form-label required" for="assignedToId">Assign to</label>
+        <select id="assignedToId" th:field="*{assignedToId}" class="form-select" required><option value="">Choose an employee...</option>
+          <option th:each="e : ${employees}" th:value="${e.id}" th:text="${e.fullName + ' (' + e.department.name + ')'}"></option></select>
+        <div class="text-danger small" th:if="${#fields.hasErrors('assignedToId')}" th:errors="*{assignedToId}"></div></div>
+      <div class="row g-3 mb-3">
+        <div class="col-md-4"><label class="form-label" for="startDate">Start date</label><input id="startDate" type="date" th:field="*{startDate}" class="form-control"></div>
+        <div class="col-md-4"><label class="form-label required" for="dueDate">Due date</label><input id="dueDate" type="date" th:field="*{dueDate}" class="form-control" required>
+          <div class="text-danger small" th:if="${#fields.hasErrors('dueDate')}" th:errors="*{dueDate}"></div></div>
+        <div class="col-md-4"><label class="form-label required" for="priority">Priority</label><select id="priority" th:field="*{priority}" class="form-select" required>
+          <option th:each="p : ${priorities}" th:value="${p}" th:text="${p.label}"></option></select></div>
+      </div>
+      <button class="btn btn-primary">Assign task</button>
+      <a class="btn btn-outline-secondary" th:href="@{/tasks}">Cancel</a>
+    </form>
+  </div></div>
+</main>
+</body>
+</html>

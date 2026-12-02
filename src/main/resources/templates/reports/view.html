@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{layout/layout :: layout(~{::title}, ~{::main})}">
+<head><title>Report | PeopleDesk</title></head>
+<body>
+<main>
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <a th:href="@{/reports}"><i class="bi bi-arrow-left"></i> All reports</a>
+    <div class="d-flex gap-2">
+      <a class="btn btn-outline-success" th:href="@{${excelUrl}}"><i class="bi bi-file-earmark-excel"></i> Excel</a>
+      <a class="btn btn-outline-danger" th:href="@{${pdfUrl}}"><i class="bi bi-file-earmark-pdf"></i> PDF</a>
+    </div>
+  </div>
+
+  <div class="card mb-3" th:if="${type.key != 'headcount'}"><div class="card-body">
+    <form th:action="@{/reports/{k}(k=${type.key})}" method="get" class="row g-2 align-items-end">
+      <div class="col-md-2" th:if="${type.key == 'attendance' or type.key == 'leave'}"><label class="form-label" for="from">From</label><input id="from" type="date" name="from" class="form-control" th:value="${f.from}"></div>
+      <div class="col-md-2" th:if="${type.key == 'attendance' or type.key == 'leave'}"><label class="form-label" for="to">To</label><input id="to" type="date" name="to" class="form-control" th:value="${f.to}"></div>
+      <div class="col-md-2" th:if="${type.key == 'payroll'}"><label class="form-label" for="month">Month</label><input id="month" type="month" name="month" class="form-control" th:value="${f.month}"></div>
+      <div class="col-md-3" th:if="${type.key != 'employees'}"><label class="form-label" for="employeeId">Employee</label>
+        <select id="employeeId" name="employeeId" class="form-select"><option value="">All</option>
+          <option th:each="e : ${employees}" th:value="${e.id}" th:text="${e.fullName}" th:selected="${e.id == f.employeeId}"></option></select></div>
+      <div class="col-md-2" th:if="${type.key != 'payroll'}"><label class="form-label" for="departmentId">Department</label>
+        <select id="departmentId" name="departmentId" class="form-select"><option value="">All</option>
+          <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.name}" th:selected="${d.id == f.departmentId}"></option></select></div>
+      <div class="col-md-2" th:if="${!#maps.isEmpty(statusOptions)}"><label class="form-label" for="status">Status</label>
+        <select id="status" name="status" class="form-select"><option value="">All</option>
+          <option th:each="o : ${statusOptions}" th:value="${o.key}" th:text="${o.value}" th:selected="${o.key == f.status}"></option></select></div>
+      <div class="col-md-2" th:if="${type.key == 'leave'}"><label class="form-label" for="leaveType">Leave type</label>
+        <select id="leaveType" name="leaveType" class="form-select"><option value="">All</option>
+          <option value="CASUAL" th:selected="${f.leaveType == 'CASUAL'}">Casual Leave</option><option value="SICK" th:selected="${f.leaveType == 'SICK'}">Sick Leave</option>
+          <option value="EARNED" th:selected="${f.leaveType == 'EARNED'}">Earned Leave</option><option value="UNPAID" th:selected="${f.leaveType == 'UNPAID'}">Unpaid Leave</option></select></div>
+      <div class="col-md-2" th:if="${type.key == 'tasks'}"><label class="form-label" for="priority">Priority</label>
+        <select id="priority" name="priority" class="form-select"><option value="">All</option>
+          <option value="LOW" th:selected="${f.priority == 'LOW'}">Low</option><option value="MEDIUM" th:selected="${f.priority == 'MEDIUM'}">Medium</option><option value="HIGH" th:selected="${f.priority == 'HIGH'}">High</option></select></div>
+      <div class="col-md-2" th:if="${type.key == 'tasks'}"><div class="form-check mt-4"><input class="form-check-input" type="checkbox" id="overdue" name="overdue" value="true" th:checked="${f.overdue}"><label class="form-check-label" for="overdue">Overdue only</label></div></div>
+      <div class="col-md-2 d-flex gap-2"><button class="btn btn-primary">Apply</button><a class="btn btn-outline-secondary" th:href="@{/reports/{k}(k=${type.key})}">Reset</a></div>
+    </form>
+  </div></div>
+
+  <div class="card">
+    <div class="card-body pb-0"><h2 class="h6 mb-1" th:text="${report.title}">Title</h2>
+      <p class="small text-muted mb-2"><span th:text="${#lists.size(report.rows)}">0</span> row(s)<span th:if="${capped}"> (limited to the first 5000; narrow the filters)</span></p></div>
+    <div class="table-responsive"><table class="table table-sm mb-0">
+      <thead><tr><th th:each="h : ${report.headers}" th:text="${h}">Header</th></tr></thead>
+      <tbody><tr th:each="row : ${report.rows}"><td th:each="cell : ${row}" th:text="${cell}">cell</td></tr></tbody>
+    </table></div>
+    <div class="empty-state" th:if="${#lists.isEmpty(report.rows)}"><i class="bi bi-table"></i>No data for these filters.</div>
+  </div>
+</main>
+</body>
+</html>

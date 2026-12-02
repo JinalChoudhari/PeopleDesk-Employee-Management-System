@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{layout/layout :: layout(~{::title}, ~{::main})}">
+<head><title>My profile | PeopleDesk</title></head>
+<body>
+<main>
+  <div class="row g-3">
+    <div class="col-lg-7"><div class="card"><div class="card-body">
+      <div th:if="${employee == null}">
+        <h2 class="h5" th:text="${me.username}">admin</h2>
+        <p class="text-muted mb-0">Role: <span th:text="${me.role.label}">Admin</span>. This account has no employee profile.</p>
+      </div>
+      <div th:if="${employee != null}">
+        <div class="d-flex gap-3 align-items-center mb-3">
+          <img th:if="${employee.photoPath != null}" th:src="@{/photos/{id}(id=${employee.id})}" class="avatar" alt="Profile photo">
+          <span th:if="${employee.photoPath == null}" class="avatar"><i class="bi bi-person"></i></span>
+          <div><h2 class="h5 mb-0" th:text="${employee.fullName}">Name</h2>
+            <div class="text-muted" th:text="${employee.employeeCode + ' · ' + employee.department.name + (employee.designation != null ? ' · ' + employee.designation : '')}">info</div></div>
+        </div>
+        <dl class="row mb-0">
+          <dt class="col-sm-4">Email</dt><dd class="col-sm-8" th:text="${employee.email}"></dd>
+          <dt class="col-sm-4">Joined</dt><dd class="col-sm-8" th:text="${employee.joiningDate != null ? #temporals.format(employee.joiningDate, 'dd MMM yyyy') : '-'}"></dd>
+          <dt class="col-sm-4">Manager</dt><dd class="col-sm-8" th:text="${employee.manager != null ? employee.manager.fullName : '-'}"></dd>
+        </dl>
+      </div>
+    </div></div></div>
+    <div class="col-lg-5" th:if="${employee != null}"><div class="card"><div class="card-body">
+      <h2 class="h6 text-muted">Update my details</h2>
+      <p class="small text-muted">You can change your mobile, address and photo. Ask HR to change anything else.</p>
+      <form th:action="@{/profile}" method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
+        <div class="mb-3"><label class="form-label" for="mobile">Mobile</label>
+          <input id="mobile" name="mobile" class="form-control" th:value="${employee.mobile}" required pattern="^\+?[0-9]{10,15}$"
+            data-verify-channel="SMS" th:attr="data-verified-value=${employee.mobile != null ? employee.mobile : ''}"></div>
+        <div class="mb-3"><label class="form-label" for="address">Address</label>
+          <input id="address" name="address" class="form-control" th:value="${employee.address}" maxlength="300"></div>
+        <div class="mb-3"><label class="form-label" for="photo">Photo (JPG or PNG, max 2 MB)</label>
+          <input id="photo" name="photo" type="file" class="form-control" accept="image/jpeg,image/png"></div>
+        <button class="btn btn-primary">Save changes</button>
+        <a class="btn btn-outline-secondary" th:href="@{/profile/password}">Change password</a>
+      </form>
+    </div></div></div>
+  </div>
+</main>
+</body>
+</html>

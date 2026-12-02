@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/auth :: layout(~{::title}, ~{::main})}">
+<head><title>Sign in | PeopleDesk</title></head>
+<body>
+<main>
+  <div th:if="${param.error}" class="alert alert-danger">Invalid username/email or password, or the account is not available. Please try again.</div>
+  <div th:if="${param.logout}" class="alert alert-success">You have been signed out.</div>
+  <form th:action="@{/login}" method="post" class="needs-validation" novalidate>
+    <div class="mb-3">
+      <label for="username" class="form-label">Username or email</label>
+      <input type="text" id="username" name="username" class="form-control" required autofocus autocomplete="username">
+      <div class="invalid-feedback">Enter your username or email.</div>
+    </div>
+    <div class="mb-3">
+      <label for="password" class="form-label">Password</label>
+      <div class="input-group">
+        <input type="password" id="password" name="password" class="form-control" required autocomplete="current-password">
+        <button type="button" class="btn btn-outline-secondary" data-toggle-password="#password" aria-label="Show or hide password"><i class="bi bi-eye"></i></button>
+        <div class="invalid-feedback">Enter your password.</div>
+      </div>
+    </div>
+    <button class="btn btn-primary w-100">Sign in</button>
+    <div class="text-center mt-3"><a th:href="@{/forgot-password}">Forgot password?</a></div>
+  </form>
+</main>
+</body>
+</html>

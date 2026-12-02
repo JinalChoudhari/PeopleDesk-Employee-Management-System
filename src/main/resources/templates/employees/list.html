@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{layout/layout :: layout(~{::title}, ~{::main})}">
+<head><title>Employees | PeopleDesk</title></head>
+<body>
+<main>
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <span class="text-muted"><span th:text="${page.totalElements}">0</span> employee(s)</span>
+    <a class="btn btn-primary" th:href="@{/employees/new}"><i class="bi bi-person-plus"></i> Add employee</a>
+  </div>
+  <div class="card mb-3"><div class="card-body">
+    <form th:action="@{/employees}" method="get" class="row g-2 align-items-end">
+      <div class="col-md-3"><label class="form-label" for="q">Name or ID</label><input id="q" name="q" class="form-control" th:value="${q}"></div>
+      <div class="col-md-3"><label class="form-label" for="departmentId">Department</label>
+        <select id="departmentId" name="departmentId" class="form-select"><option value="">All</option>
+          <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.name}" th:selected="${d.id == departmentId}"></option></select></div>
+      <div class="col-md-2"><label class="form-label" for="designation">Designation</label><input id="designation" name="designation" class="form-control" th:value="${designation}"></div>
+      <div class="col-md-2"><label class="form-label" for="status">Status</label>
+        <select id="status" name="status" class="form-select"><option value="">All</option>
+          <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.label}" th:selected="${s == status}"></option></select></div>
+      <div class="col-md-2 d-flex gap-2"><button class="btn btn-primary">Filter</button><a class="btn btn-outline-secondary" th:href="@{/employees}">Reset</a></div>
+    </form>
+  </div></div>
+  <div class="card">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0 align-middle">
+        <thead><tr><th>ID</th><th>Name</th><th>Department</th><th>Designation</th><th>Email</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          <tr th:each="e : ${page.content}">
+            <td th:text="${e.employeeCode}">EMP0001</td>
+            <td><a th:href="@{/employees/{id}(id=${e.id})}" th:text="${e.fullName}">Name</a></td>
+            <td th:text="${e.department.name}">IT</td>
+            <td th:text="${e.designation}">Dev</td>
+            <td th:text="${e.email}">a@b.c</td>
+            <td><span class="badge" th:classappend="${e.active} ? 'text-bg-success' : 'text-bg-secondary'" th:text="${e.status.label}">Active</span></td>
+            <td class="text-end"><a class="btn btn-sm btn-outline-primary" th:href="@{/employees/{id}/edit(id=${e.id})}">Edit</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="empty-state" th:if="${page.empty}"><i class="bi bi-person-x"></i>No employees match. Try different filters or add an employee.</div>
+  </div>
+  <div th:replace="~{fragments/common :: pager(${page}, ${pagerUrl})}"></div>
+</main>
+</body>
+</html>

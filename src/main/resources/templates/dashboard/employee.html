@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{layout/layout :: layout(~{::title}, ~{::main})}">
+<head><title>Dashboard | PeopleDesk</title></head>
+<body>
+<main>
+  <div th:if="${!hasProfile}" class="alert alert-warning">Your account is not linked to an employee profile yet. Please contact your administrator.</div>
+  <div class="row g-3" th:if="${hasProfile}">
+    <div class="col-lg-4"><div th:replace="~{fragments/common :: checkCard('dashboard')}"></div></div>
+
+    <div class="col-lg-8">
+      <div class="card h-100"><div class="card-body">
+        <div class="d-flex justify-content-between mb-2">
+          <h2 class="h6 text-muted mb-0">Leave balance (this year)</h2>
+          <div class="d-flex gap-2"><a th:href="@{/payslips}" class="btn btn-sm btn-outline-primary">My payslips</a><a th:href="@{/leave/apply}" class="btn btn-sm btn-primary">Apply for leave</a></div>
+        </div>
+        <div class="table-responsive"><table class="table table-sm mb-0">
+          <thead><tr><th>Type</th><th>Entitlement</th><th>Used</th><th>Pending</th><th>Remaining</th></tr></thead>
+          <tbody>
+            <tr th:each="b : ${balances}">
+              <td th:text="${b.type.label}">Casual</td>
+              <td th:text="${b.unlimited ? 'No limit' : b.annual}">12</td>
+              <td th:text="${b.approved}">0</td>
+              <td th:text="${b.pending}">0</td>
+              <td th:text="${b.unlimited ? '-' : b.remaining}">12</td>
+            </tr>
+          </tbody>
+        </table></div>
+        <p class="small text-muted mt-2 mb-0" th:if="${pendingLeave > 0}"><span th:text="${pendingLeave}">1</span> request(s) waiting for a decision.</p>
+      </div></div>
+    </div>
+
+    <div class="col-lg-7">
+      <div class="card h-100"><div class="card-body">
+        <div class="d-flex justify-content-between mb-2">
+          <h2 class="h6 text-muted mb-0">Upcoming deadlines</h2>
+          <a th:href="@{/tasks/my}">All tasks (<span th:text="${openTasks}">0</span> open)</a>
+        </div>
+        <p class="text-muted mb-0" th:if="${#lists.isEmpty(upcomingTasks)}">No open tasks. Nice work!</p>
+        <div th:each="t : ${upcomingTasks}" class="d-flex justify-content-between align-items-center border-bottom py-2">
+          <div><a th:href="@{/tasks/{id}(id=${t.id})}" th:text="${t.title}">Task</a>
+            <div class="small text-muted">Due <span th:text="${#temporals.format(t.dueDate, 'dd MMM yyyy')}">date</span></div></div>
+          <div class="text-end"><span th:replace="~{fragments/common :: taskBadge(${t})}"></span>
+            <span th:replace="~{fragments/common :: priorityBadge(${t.priority})}"></span></div>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="card h-100"><div class="card-body">
+        <h2 class="h6 text-muted mb-2">Latest announcements</h2>
+        <p class="text-muted mb-0" th:if="${#lists.isEmpty(announcements)}">No announcements yet.</p>
+        <div th:each="a : ${announcements}" class="border-bottom py-2">
+          <strong th:text="${a.title}">Title</strong>
+          <div class="small text-muted" th:text="${#temporals.format(a.createdAt, 'dd MMM yyyy')}">date</div>
+        </div>
+        <a class="d-block mt-2" th:href="@{/announcements}">View all</a>
+      </div></div>
+    </div>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{layout/layout :: layout(~{::title}, ~{::main})}">
+<head><title>Apply for leave | PeopleDesk</title></head>
+<body>
+<main>
+  <div class="row g-3">
+    <div class="col-lg-6"><div class="card"><div class="card-body">
+      <form th:action="@{/leave/apply}" th:object="${form}" method="post" class="needs-validation" novalidate>
+        <div class="mb-3"><label class="form-label required" for="leaveType">Leave type</label>
+          <select id="leaveType" th:field="*{leaveType}" class="form-select" required><option value="">Choose...</option>
+            <option th:each="t : ${types}" th:value="${t}" th:text="${t.label}"></option></select>
+          <div class="text-danger small" th:if="${#fields.hasErrors('leaveType')}" th:errors="*{leaveType}"></div></div>
+        <div class="row g-3 mb-3">
+          <div class="col-md-6"><label class="form-label required" for="startDate">Start date</label><input id="startDate" type="date" th:field="*{startDate}" class="form-control" required>
+            <div class="text-danger small" th:if="${#fields.hasErrors('startDate')}" th:errors="*{startDate}"></div></div>
+          <div class="col-md-6"><label class="form-label required" for="endDate">End date</label><input id="endDate" type="date" th:field="*{endDate}" class="form-control" required>
+            <div class="text-danger small" th:if="${#fields.hasErrors('endDate')}" th:errors="*{endDate}"></div></div>
+        </div>
+        <div class="mb-3"><label class="form-label required" for="reason">Reason</label><textarea id="reason" th:field="*{reason}" class="form-control" rows="3" maxlength="500" required></textarea>
+          <div class="text-danger small" th:if="${#fields.hasErrors('reason')}" th:errors="*{reason}"></div></div>
+        <p class="small text-muted">Only working days count. Weekly offs and holidays are excluded automatically.</p>
+        <button class="btn btn-primary">Submit request</button>
+        <a class="btn btn-outline-secondary" th:href="@{/leave}">Cancel</a>
+      </form>
+    </div></div></div>
+    <div class="col-lg-6"><div class="card"><div class="card-body">
+      <h2 class="h6 text-muted">Your balance this year</h2>
+      <table class="table table-sm mb-0"><thead><tr><th>Type</th><th>Remaining</th></tr></thead>
+        <tbody><tr th:each="b : ${balances}"><td th:text="${b.type.label}"></td><td th:text="${b.unlimited ? 'No limit' : b.remaining + ' of ' + b.annual}"></td></tr></tbody></table>
+    </div></div></div>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Pager: pager(page, url) where url ends with ? or & -->
+<nav th:fragment="pager(page, url)" th:if="${page.totalPages > 1}" class="mt-3">
+  <ul class="pagination pagination-sm mb-0 flex-wrap">
+    <li class="page-item" th:classappend="${page.first} ? 'disabled'"><a class="page-link" th:href="@{${url + 'page=' + (page.number - 1)}}">Previous</a></li>
+    <li class="page-item" th:each="i : ${#numbers.sequence(0, page.totalPages - 1)}" th:classappend="${i == page.number} ? 'active'">
+      <a class="page-link" th:href="@{${url + 'page=' + i}}" th:text="${i + 1}">1</a>
+    </li>
+    <li class="page-item" th:classappend="${page.last} ? 'disabled'"><a class="page-link" th:href="@{${url + 'page=' + (page.number + 1)}}">Next</a></li>
+  </ul>
+</nav>
+
+<!-- Leave status badge -->
+<span th:fragment="leaveBadge(status)" class="badge"
+      th:classappend="${status.name() == 'APPROVED'} ? 'text-bg-success' : (${status.name() == 'REJECTED'} ? 'text-bg-danger' : (${status.name() == 'PENDING'} ? 'text-bg-warning' : 'text-bg-secondary'))"
+      th:text="${status.label}">Pending</span>
+
+<!-- Task status badge (shows Overdue when the due date has passed) -->
+<th:block th:fragment="taskBadge(task)">
+  <span class="badge" th:classappend="${task.status.name() == 'COMPLETED'} ? 'text-bg-success' : (${task.status.name() == 'IN_PROGRESS'} ? 'text-bg-primary' : 'text-bg-secondary')" th:text="${task.status.label}">Assigned</span>
+  <span class="badge text-bg-danger" th:if="${task.overdue}">Overdue</span>
+</th:block>
+
+<span th:fragment="priorityBadge(p)" class="badge"
+      th:classappend="${p.name() == 'HIGH'} ? 'text-bg-danger' : (${p.name() == 'MEDIUM'} ? 'text-bg-warning' : 'text-bg-light border')"
+      th:text="${p.label}">Medium</span>
+
+<!-- Attendance status badge -->
+<span th:fragment="attBadge(a)" class="badge"
+      th:classappend="${a.status.name() == 'PRESENT'} ? 'text-bg-success' : (${a.status.name() == 'ABSENT'} ? 'text-bg-danger' : (${a.status.name() == 'HALF_DAY'} ? 'text-bg-warning' : 'text-bg-info'))"
+      th:text="${a.status.label}">Present</span>
+
+<!-- Check-in / check-out card. Needs ${today} (may be null). from = dashboard | me -->
+<div th:fragment="checkCard(from)" class="card h-100">
+  <div class="card-body">
+    <h2 class="h6 text-muted mb-3">Today's attendance</h2>
+    <div th:if="${today == null or today.checkIn == null}">
+      <p class="mb-3">You have not checked in yet.</p>
+      <form th:action="@{/attendance/check-in}" method="post">
+        <input type="hidden" name="from" th:value="${from}">
+        <button class="btn btn-primary"><i class="bi bi-box-arrow-in-right"></i> Check in</button>
+      </form>
+    </div>
+    <div th:if="${today != null and today.checkIn != null}">
+      <p class="mb-1">Checked in at <strong th:text="${#temporals.format(today.checkIn, 'HH:mm')}">09:30</strong>
+        <span class="badge text-bg-warning" th:if="${today.late}">Late</span></p>
+      <div th:if="${today.checkOut == null}">
+        <form th:action="@{/attendance/check-out}" method="post" class="mt-3">
+          <input type="hidden" name="from" th:value="${from}">
+          <button class="btn btn-outline-primary"><i class="bi bi-box-arrow-right"></i> Check out</button>
+        </form>
+      </div>
+      <p class="mb-0" th:if="${today.checkOut != null}">Checked out at <strong th:text="${#temporals.format(today.checkOut, 'HH:mm')}">18:00</strong>
+        <span class="text-muted" th:text="'(' + ${today.workedHours} + ')'"></span></p>
+    </div>
+  </div>
+</div>
+
+<!-- Shared admin / HR dashboard body -->
+<div th:fragment="management" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+  <div class="row g-3 mb-3">
+    <div class="col-6 col-lg-3"><a class="stat" th:href="@{/employees}"><span class="stat-label">Employees</span><span class="stat-value" th:text="${totalEmployees}">0</span>
+      <span class="stat-note"><span th:text="${activeEmployees}">0</span> active<th:block sec:authorize="hasRole('ADMIN')" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"> · <span th:text="${inactiveEmployees}">0</span> inactive</th:block></span></a></div>
+    <div class="col-6 col-lg-3"><a class="stat" th:href="@{/leave/manage?status=PENDING}"><span class="stat-label">Pending leave</span><span class="stat-value" th:text="${pendingLeave}">0</span><span class="stat-note">awaiting a decision</span></a></div>
+    <div class="col-6 col-lg-3"><a class="stat" th:href="@{/attendance}"><span class="stat-label">Checked in today</span><span class="stat-value" th:text="${checkedInToday}">0</span>
+      <span class="stat-note"><span th:text="${presentToday}">0</span> present · <span th:text="${halfDayToday}">0</span> half day · <span th:text="${leaveToday}">0</span> on leave</span></a></div>
+    <div class="col-6 col-lg-3"><a class="stat" th:href="@{/tasks?overdue=true}"><span class="stat-label">Overdue tasks</span><span class="stat-value text-danger" th:text="${tasksOverdue}">0</span>
+      <span class="stat-note"><span th:text="${tasksAssigned}">0</span> assigned · <span th:text="${tasksInProgress}">0</span> in progress · <span th:text="${tasksCompleted}">0</span> done</span></a></div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-lg-6" th:if="${hasProfile}"><div th:replace="~{fragments/common :: checkCard('dashboard')}"></div></div>
+    <div class="col-lg-6">
+      <div class="card h-100"><div class="card-body">
+        <h2 class="h6 text-muted mb-3">Quick actions</h2>
+        <div class="d-flex flex-wrap gap-2">
+          <a class="btn btn-primary" th:href="@{/employees/new}"><i class="bi bi-person-plus"></i> Add employee</a>
+          <a class="btn btn-outline-primary" th:href="@{/leave/manage?status=PENDING}"><i class="bi bi-inbox"></i> Review leave</a>
+          <a class="btn btn-outline-primary" th:href="@{/tasks/new}"><i class="bi bi-plus-square"></i> Assign task</a>
+          <a class="btn btn-outline-primary" sec:authorize="hasRole('ADMIN')" th:href="@{/payroll/generate}"><i class="bi bi-cash-coin"></i> Generate payroll</a>
+          <a class="btn btn-outline-primary" th:href="@{/announcements/new}"><i class="bi bi-megaphone"></i> New announcement</a>
+        </div>
+      </div></div>
+    </div>
+    <div class="col-12">
+      <div class="card"><div class="card-body">
+        <h2 class="h6 text-muted mb-3">Latest announcements</h2>
+        <p class="text-muted mb-0" th:if="${#lists.isEmpty(announcements)}">No announcements yet.</p>
+        <div th:each="a : ${announcements}" class="border-bottom py-2">
+          <strong th:text="${a.title}">Title</strong>
+          <span class="badge text-bg-light border" th:text="${a.department == null ? 'Company-wide' : a.department.name}">Scope</span>
+          <div class="small text-muted" th:text="${#temporals.format(a.createdAt, 'dd MMM yyyy')}">date</div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

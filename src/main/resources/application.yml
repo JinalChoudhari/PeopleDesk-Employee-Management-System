@@ -1,0 +1,78 @@
+spring:
+  application:
+    name: peopledesk
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:peopledesk}?createDatabaseIfNotExist=true&serverTimezone=Asia/Kolkata&useSSL=false&allowPublicKeyRetrieval=true&characterEncoding=UTF-8
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:jinalchoudhary1210}
+  jpa:
+    open-in-view: false
+    hibernate:
+      # validate = the app refuses to start if entities and schema disagree. It NEVER changes your data.
+      ddl-auto: ${JPA_DDL_AUTO:validate}
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: Asia/Kolkata
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 3MB
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+
+server:
+  port: ${SERVER_PORT:8080}
+  servlet:
+    session:
+      timeout: 30m
+      cookie:
+        http-only: true
+        same-site: lax
+  error:
+    include-stacktrace: never
+    include-message: never
+
+peopledesk:
+  base-url: ${APP_BASE_URL:http://localhost:8080}
+  upload-dir: ${UPLOAD_DIR:./uploads}
+  admin:
+    username: ${PEOPLEDESK_ADMIN_USER:}
+    email: ${PEOPLEDESK_ADMIN_EMAIL:}
+    password: ${PEOPLEDESK_ADMIN_PASSWORD:}
+  security:
+    max-failed-attempts: 5
+    lockout-minutes: 15
+    reset-token-minutes: 30
+    set-password-hours: 24
+    login-otp-required: ${LOGIN_OTP_REQUIRED:true}
+  sms:
+    mode: ${SMS_MODE:mock}
+    msg91:
+      auth-key: ${MSG91_AUTH_KEY:}
+      base-url: https://control.msg91.com/api/v5/flow
+      templates:
+        leave-approved: ${MSG91_TEMPLATE_LEAVE_APPROVED:}
+        leave-rejected: ${MSG91_TEMPLATE_LEAVE_REJECTED:}
+        task-assigned: ${MSG91_TEMPLATE_TASK_ASSIGNED:}
+        task-deadline: ${MSG91_TEMPLATE_TASK_DEADLINE:}
+        task-overdue: ${MSG91_TEMPLATE_TASK_OVERDUE:}
+        account-created: ${MSG91_TEMPLATE_ACCOUNT_CREATED:}
+        announcement: ${MSG91_TEMPLATE_ANNOUNCEMENT:}
+        phone-otp: ${MSG91_TEMPLATE_PHONE_OTP:}
+  mail:
+    mode: ${MAIL_MODE:log}
+    from: ${MAIL_FROM:no-reply@peopledesk.local}
+  reminders:
+    cron: "0 0 9 * * *"

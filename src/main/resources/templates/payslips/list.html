@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{layout/layout :: layout(~{::title}, ~{::main})}">
+<head><title>My payslips | PeopleDesk</title></head>
+<body>
+<main>
+  <div class="alert alert-warning" th:if="${!hasProfile}">Your account is not linked to an employee profile, so there are no payslips.</div>
+  <div class="card" th:if="${hasProfile}">
+    <div class="table-responsive"><table class="table mb-0 align-middle">
+      <thead><tr><th>Month</th><th class="text-end">Gross</th><th class="text-end">Deductions</th><th class="text-end">Net pay</th><th></th></tr></thead>
+      <tbody>
+        <tr th:each="p : ${page.content}">
+          <td th:text="${p.monthLabel}">November 2026</td>
+          <td class="text-end" th:text="${#numbers.formatDecimal(p.grossSalary, 1, 'COMMA', 2, 'POINT')}"></td>
+          <td class="text-end" th:text="${#numbers.formatDecimal(p.deductions, 1, 'COMMA', 2, 'POINT')}"></td>
+          <td class="text-end fw-semibold" th:text="${#numbers.formatDecimal(p.netPay, 1, 'COMMA', 2, 'POINT')}"></td>
+          <td class="text-end"><a class="btn btn-sm btn-outline-primary" th:href="@{/payslips/{id}(id=${p.id})}">View</a>
+            <a class="btn btn-sm btn-outline-secondary" th:href="@{/payslips/{id}/pdf(id=${p.id})}">PDF</a></td>
+        </tr>
+      </tbody>
+    </table></div>
+    <div class="empty-state" th:if="${page.empty}"><i class="bi bi-receipt"></i>No payslips yet.</div>
+  </div>
+  <th:block th:if="${hasProfile}"><div th:replace="~{fragments/common :: pager(${page}, ${pagerUrl})}"></div></th:block>
+</main>
+</body>
+</html>

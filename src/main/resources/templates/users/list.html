@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{layout/layout :: layout(~{::title}, ~{::main})}">
+<head><title>User accounts | PeopleDesk</title></head>
+<body>
+<main>
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <span class="text-muted">Only Admins can manage accounts and roles.</span>
+    <a class="btn btn-primary" th:href="@{/users/new}"><i class="bi bi-person-plus"></i> Create account</a>
+  </div>
+  <div class="card"><div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead><tr><th>Username</th><th>Employee</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+        <tr th:each="u : ${users}">
+          <td><span th:text="${u.username}">user</span><div class="small text-muted" th:text="${u.email}"></div></td>
+          <td th:text="${u.employee != null ? u.employee.fullName + ' (' + u.employee.employeeCode + ')' : '-'}">-</td>
+          <td>
+            <form th:action="@{/users/{id}/role(id=${u.id})}" method="post" class="d-flex gap-1" th:if="${u.id != me.id}">
+              <select name="role" class="form-select form-select-sm" aria-label="Role">
+                <option th:each="r : ${roles}" th:value="${r}" th:text="${r.label}" th:selected="${r == u.role}"></option>
+              </select>
+              <button class="btn btn-sm btn-outline-primary">Save</button>
+            </form>
+            <span th:if="${u.id == me.id}" th:text="${u.role.label + ' (you)'}">Admin</span>
+          </td>
+          <td>
+            <span class="badge" th:classappend="${u.enabled} ? 'text-bg-success' : 'text-bg-secondary'" th:text="${u.enabled ? 'Enabled' : 'Disabled'}">Enabled</span>
+            <span class="badge text-bg-warning" th:if="${u.locked}">Locked</span>
+          </td>
+          <td>
+            <div class="d-flex flex-wrap gap-1" th:if="${u.id != me.id}">
+              <form th:action="@{/users/{id}/enabled(id=${u.id})}" method="post" th:attr="data-confirm=${u.enabled ? 'Disable this account?' : 'Enable this account?'}">
+                <input type="hidden" name="enabled" th:value="${!u.enabled}">
+                <button class="btn btn-sm" th:classappend="${u.enabled} ? 'btn-outline-danger' : 'btn-outline-success'" th:text="${u.enabled ? 'Disable' : 'Enable'}">Disable</button>
+              </form>
+              <form th:if="${u.locked}" th:action="@{/users/{id}/unlock(id=${u.id})}" method="post"><button class="btn btn-sm btn-outline-primary">Unlock</button></form>
+              <form th:action="@{/users/{id}/reset-link(id=${u.id})}" method="post" data-confirm="Email a password reset link to this user?"><button class="btn btn-sm btn-outline-secondary">Send reset link</button></form>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div></div>
+</main>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{layout/layout :: layout(~{::title}, ~{::main})}">
+<head><title>Activity log | PeopleDesk</title></head>
+<body>
+<main>
+  <ul class="nav nav-pills mb-3"><li class="nav-item"><a class="nav-link active" th:href="@{/audit}">Activity log</a></li>
+    <li class="nav-item"><a class="nav-link" th:href="@{/audit/deliveries}">SMS and email delivery</a></li></ul>
+  <div class="card mb-3"><div class="card-body">
+    <form th:action="@{/audit}" method="get" class="row g-2 align-items-end">
+      <div class="col-md-4"><label class="form-label" for="action">Action</label><select id="action" name="action" class="form-select"><option value="">All</option>
+        <option th:each="a : ${actions}" th:value="${a}" th:text="${a}" th:selected="${a == action}"></option></select></div>
+      <div class="col-md-4"><label class="form-label" for="actor">User</label><input id="actor" name="actor" class="form-control" th:value="${actor}"></div>
+      <div class="col-md-2"><button class="btn btn-primary">Filter</button></div>
+    </form></div></div>
+  <div class="card"><div class="table-responsive"><table class="table mb-0 align-middle">
+    <thead><tr><th>When</th><th>User</th><th>Action</th><th>Record</th><th>Details</th></tr></thead>
+    <tbody><tr th:each="l : ${page.content}">
+      <td class="text-nowrap" th:text="${#temporals.format(l.createdAt, 'dd MMM yyyy, HH:mm:ss')}"></td>
+      <td th:text="${l.actor}"></td><td><span class="badge text-bg-light border" th:text="${l.action}"></span></td>
+      <td th:text="${l.entityType != null ? l.entityType + (l.entityId != null ? ' #' + l.entityId : '') : ''}"></td>
+      <td th:text="${l.details}"></td></tr></tbody>
+  </table></div>
+  <div class="empty-state" th:if="${page.empty}"><i class="bi bi-journal"></i>Nothing logged yet.</div></div>
+  <div th:replace="~{fragments/common :: pager(${page}, ${pagerUrl})}"></div>
+</main>
+</body>
+</html>

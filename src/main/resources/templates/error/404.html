@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{layout/layout :: layout(~{::title}, ~{::main})}">
+<head><title>Page not found | PeopleDesk</title></head>
+<body>
+<main>
+  <div class="card"><div class="empty-state">
+    <i class="bi bi-exclamation-octagon"></i><h2 class="h5">Page not found</h2><p>We could not find that page.</p>
+    <a class="btn btn-primary" th:href="@{/dashboard}">Back to dashboard</a>
+  </div></div>
+</main>
+</body>
+</html>

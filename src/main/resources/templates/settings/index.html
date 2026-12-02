@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{layout/layout :: layout(~{::title}, ~{::main})}">
+<head><title>Settings | PeopleDesk</title></head>
+<body>
+<main>
+  <div class="row g-3">
+    <div class="col-lg-6"><div class="card h-100"><div class="card-body">
+      <h2 class="h6 text-muted">Company and notifications</h2>
+      <form th:action="@{/settings/company}" method="post" class="needs-validation" novalidate>
+        <div class="mb-3"><label class="form-label required" for="companyName">Company name</label><input id="companyName" name="companyName" class="form-control" th:value="${companyName}" maxlength="100" required></div>
+        <div class="mb-3"><label class="form-label" for="reminderDays">Start deadline reminders (days before due date)</label><input id="reminderDays" name="reminderDays" type="number" min="0" max="14" class="form-control" th:value="${reminderDays}"></div>
+        <div class="form-check"><input class="form-check-input" type="checkbox" id="smsLeave" name="smsLeave" value="true" th:checked="${smsLeave}"><label class="form-check-label" for="smsLeave">SMS for leave decisions</label></div>
+        <div class="form-check"><input class="form-check-input" type="checkbox" id="smsTask" name="smsTask" value="true" th:checked="${smsTask}"><label class="form-check-label" for="smsTask">SMS for task assignment and reminders</label></div>
+        <div class="form-check mb-3"><input class="form-check-input" type="checkbox" id="smsAccount" name="smsAccount" value="true" th:checked="${smsAccount}"><label class="form-check-label" for="smsAccount">SMS when an account is created</label></div>
+        <button class="btn btn-primary">Save</button>
+      </form>
+    </div></div></div>
+
+    <div class="col-lg-6"><div class="card h-100"><div class="card-body">
+      <h2 class="h6 text-muted">Work schedule</h2>
+      <div class="alert alert-info py-2" th:if="${!scheduleConfigured}">No schedule saved yet, so late, early-leave and half-day are not calculated.</div>
+      <form th:action="@{/settings/schedule}" method="post" class="needs-validation" novalidate>
+        <div class="row g-3 mb-3">
+          <div class="col-4"><label class="form-label required" for="workStart">Start</label><input id="workStart" name="workStart" type="time" class="form-control" th:value="${workStart}" required></div>
+          <div class="col-4"><label class="form-label required" for="workEnd">End</label><input id="workEnd" name="workEnd" type="time" class="form-control" th:value="${workEnd}" required></div>
+          <div class="col-4"><label class="form-label" for="graceMinutes">Grace (min)</label><input id="graceMinutes" name="graceMinutes" type="number" min="0" max="120" class="form-control" th:value="${grace}" required></div>
+        </div>
+        <div class="mb-3"><div class="form-label">Working days</div>
+          <div class="form-check form-check-inline" th:each="d : ${allDays}">
+            <input class="form-check-input" type="checkbox" name="days" th:id="'day-' + ${d}" th:value="${d}" th:checked="${workingDays.contains(d)}">
+            <label class="form-check-label" th:for="'day-' + ${d}" th:text="${d}">MON</label></div></div>
+        <button class="btn btn-primary">Save schedule</button>
+      </form>
+    </div></div></div>
+
+    <div class="col-lg-6"><div class="card h-100"><div class="card-body">
+      <h2 class="h6 text-muted">Leave entitlements (days per year)</h2>
+      <div th:each="p : ${policies}" class="mb-2">
+        <form th:action="@{/settings/leave-policy}" method="post" class="d-flex gap-2 align-items-center">
+          <input type="hidden" name="type" th:value="${p.leaveType}">
+          <span style="width:130px" th:text="${p.leaveType.label}">Casual</span>
+          <input name="days" type="number" min="0" max="365" class="form-control form-control-sm" style="width:90px" th:value="${p.annualDays}" th:disabled="${p.leaveType.name() == 'UNPAID'}" aria-label="Days per year">
+          <button class="btn btn-sm btn-outline-primary" th:disabled="${p.leaveType.name() == 'UNPAID'}">Save</button>
+          <span class="small text-muted" th:if="${p.leaveType.name() == 'UNPAID'}">no limit</span>
+        </form>
+      </div>
+      <p class="small text-muted mb-0">Simple yearly entitlement. There is no accrual or carry-forward until those rules are agreed.</p>
+    </div></div></div>
+
+    <div class="col-lg-6"><div class="card h-100"><div class="card-body">
+      <h2 class="h6 text-muted">Holiday calendar</h2>
+      <form th:action="@{/settings/holidays}" method="post" class="row g-2 mb-3 needs-validation" novalidate>
+        <div class="col-5"><input type="date" name="date" class="form-control" required aria-label="Holiday date"></div>
+        <div class="col-5"><input name="name" class="form-control" placeholder="Holiday name" maxlength="100" required aria-label="Holiday name"></div>
+        <div class="col-2"><button class="btn btn-primary w-100">Add</button></div>
+      </form>
+      <p class="text-muted" th:if="${#lists.isEmpty(holidays)}">No holidays added yet.</p>
+      <div th:each="h : ${holidays}" class="d-flex justify-content-between align-items-center border-bottom py-1">
+        <span><strong th:text="${#temporals.format(h.holidayDate, 'dd MMM yyyy')}">date</strong> <span th:text="${h.name}">name</span></span>
+        <form th:action="@{/settings/holidays/{id}/delete(id=${h.id})}" method="post" data-confirm="Remove this holiday?"><button class="btn btn-sm btn-outline-danger">Remove</button></form>
+      </div>
+    </div></div></div>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{layout/layout :: layout(~{::title}, ~{::main})}">
+<head><title>Attendance | PeopleDesk</title></head>
+<body>
+<main>
+  <div class="d-flex justify-content-end mb-3">
+    <a class="btn btn-primary" th:href="@{/attendance/correct}"><i class="bi bi-pencil-square"></i> Mark or correct attendance</a>
+  </div>
+  <div class="card mb-3"><div class="card-body">
+    <form th:action="@{/attendance}" method="get" class="row g-2 align-items-end">
+      <div class="col-md-2"><label class="form-label" for="from">From</label><input id="from" type="date" name="from" class="form-control" th:value="${from}"></div>
+      <div class="col-md-2"><label class="form-label" for="to">To</label><input id="to" type="date" name="to" class="form-control" th:value="${to}"></div>
+      <div class="col-md-3"><label class="form-label" for="employeeId">Employee</label>
+        <select id="employeeId" name="employeeId" class="form-select"><option value="">All</option>
+          <option th:each="e : ${employees}" th:value="${e.id}" th:text="${e.fullName}" th:selected="${e.id == employeeId}"></option></select></div>
+      <div class="col-md-2"><label class="form-label" for="departmentId">Department</label>
+        <select id="departmentId" name="departmentId" class="form-select"><option value="">All</option>
+          <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.name}" th:selected="${d.id == departmentId}"></option></select></div>
+      <div class="col-md-2"><label class="form-label" for="status">Status</label>
+        <select id="status" name="status" class="form-select"><option value="">All</option>
+          <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.label}" th:selected="${s == status}"></option></select></div>
+      <div class="col-md-1"><button class="btn btn-primary w-100">Go</button></div>
+    </form>
+  </div></div>
+  <div class="card">
+    <div class="table-responsive"><table class="table mb-0 align-middle">
+      <thead><tr><th>Date</th><th>Employee</th><th>Department</th><th>Status</th><th>In</th><th>Out</th><th>Worked</th><th>Flags</th><th></th></tr></thead>
+      <tbody>
+        <tr th:each="a : ${page.content}">
+          <td th:text="${#temporals.format(a.workDate, 'dd MMM yyyy')}">date</td>
+          <td th:text="${a.employee.fullName}">name</td>
+          <td th:text="${a.employee.department.name}">dept</td>
+          <td><span th:replace="~{fragments/common :: attBadge(${a})}"></span></td>
+          <td th:text="${a.checkIn != null ? #temporals.format(a.checkIn, 'HH:mm') : ''}"></td>
+          <td th:text="${a.checkOut != null ? #temporals.format(a.checkOut, 'HH:mm') : ''}"></td>
+          <td th:text="${a.workedHours}"></td>
+          <td><span class="badge text-bg-warning" th:if="${a.late}">Late</span> <span class="badge text-bg-warning" th:if="${a.earlyLeave}">Early</span>
+              <span class="badge text-bg-light border" th:if="${a.correctedBy != null}" th:title="${a.correctionReason + ' (' + a.correctedBy + ')'}">Corrected</span></td>
+          <td><a class="btn btn-sm btn-outline-primary" th:href="@{/attendance/correct(employeeId=${a.employee.id},date=${a.workDate})}">Correct</a></td>
+        </tr>
+      </tbody>
+    </table></div>
+    <div class="empty-state" th:if="${page.empty}"><i class="bi bi-calendar-x"></i>No attendance records for these filters. Absence is never marked automatically; use "Mark or correct attendance" to record it.</div>
+  </div>
+  <div th:replace="~{fragments/common :: pager(${page}, ${pagerUrl})}"></div>
+</main>
+</body>
+</html>

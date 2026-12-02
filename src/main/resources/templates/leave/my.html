@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{layout/layout :: layout(~{::title}, ~{::main})}">
+<head><title>My leave | PeopleDesk</title></head>
+<body>
+<main th:with="filterAction=@{/leave}">
+  <div class="alert alert-warning" th:if="${!hasProfile}">Your account is not linked to an employee profile, so you cannot apply for leave.</div>
+  <div th:if="${hasProfile}">
+    <div class="card mb-3"><div class="card-body">
+      <div class="d-flex justify-content-between mb-2"><h2 class="h6 text-muted mb-0">Balance this year</h2>
+        <a class="btn btn-primary btn-sm" th:href="@{/leave/apply}">Apply for leave</a></div>
+      <div class="table-responsive"><table class="table table-sm mb-0">
+        <thead><tr><th>Type</th><th>Entitlement</th><th>Used</th><th>Pending</th><th>Remaining</th></tr></thead>
+        <tbody><tr th:each="b : ${balances}"><td th:text="${b.type.label}"></td><td th:text="${b.unlimited ? 'No limit' : b.annual}"></td>
+          <td th:text="${b.approved}"></td><td th:text="${b.pending}"></td><td th:text="${b.unlimited ? '-' : b.remaining}"></td></tr></tbody>
+      </table></div></div></div>
+    <div class="card mb-3"><div class="card-body">
+    <form th:action="${filterAction}" method="get" class="row g-2 align-items-end">
+      <div class="col-md-3"><label class="form-label" for="status">Status</label><select id="status" name="status" class="form-select"><option value="">All</option>
+        <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.label}" th:selected="${s == status}"></option></select></div>
+      <div class="col-md-3"><label class="form-label" for="type">Leave type</label><select id="type" name="type" class="form-select"><option value="">All</option>
+        <option th:each="t : ${types}" th:value="${t}" th:text="${t.label}" th:selected="${t == type}"></option></select></div>
+      <div class="col-md-2"><label class="form-label" for="from">From</label><input id="from" type="date" name="from" class="form-control" th:value="${from}"></div>
+      <div class="col-md-2"><label class="form-label" for="to">To</label><input id="to" type="date" name="to" class="form-control" th:value="${to}"></div>
+      <div class="col-md-2"><button class="btn btn-primary">Filter</button></div>
+    </form></div></div>
+    <div class="card">
+      <div class="table-responsive"><table class="table mb-0 align-middle">
+        <thead><tr><th>Type</th><th>Dates</th><th>Days</th><th>Reason</th><th>Status</th><th>Decision comment</th><th></th></tr></thead>
+        <tbody>
+          <tr th:each="l : ${page.content}">
+            <td th:text="${l.leaveType.label}">Casual</td>
+            <td th:text="${#temporals.format(l.startDate, 'dd MMM') + ' - ' + #temporals.format(l.endDate, 'dd MMM yyyy')}">dates</td>
+            <td th:text="${l.days}">1</td>
+            <td th:text="${l.reason}">reason</td>
+            <td><span th:replace="~{fragments/common :: leaveBadge(${l.status})}"></span></td>
+            <td><span th:text="${l.decisionComment}"></span><div class="small text-muted" th:if="${l.decidedBy != null}" th:text="'by ' + ${l.decidedBy}"></div></td>
+            <td><form th:if="${l.status.name() == 'PENDING'}" th:action="@{/leave/{id}/cancel(id=${l.id})}" method="post" data-confirm="Cancel this leave request?">
+              <button class="btn btn-sm btn-outline-danger">Cancel</button></form></td>
+          </tr>
+        </tbody>
+      </table></div>
+      <div class="empty-state" th:if="${page.empty}"><i class="bi bi-calendar2"></i>No leave requests yet.</div>
+    </div>
+    <div th:replace="~{fragments/common :: pager(${page}, ${pagerUrl})}"></div>
+  </div>
+</main>
+</body>
+</html>

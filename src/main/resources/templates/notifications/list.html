@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{layout/layout :: layout(~{::title}, ~{::main})}">
+<head><title>Notifications | PeopleDesk</title></head>
+<body>
+<main>
+  <div class="d-flex justify-content-end mb-3" th:if="${unreadCount > 0}">
+    <form th:action="@{/notifications/read-all}" method="post"><button class="btn btn-outline-primary btn-sm">Mark all as read</button></form>
+  </div>
+  <div class="card">
+    <form th:each="n : ${page.content}" th:action="@{/notifications/{id}/open(id=${n.id})}" method="post">
+      <button class="btn w-100 text-start border-bottom rounded-0 p-3" th:classappend="${!n.read} ? 'bg-primary-subtle'">
+        <div class="d-flex justify-content-between"><strong th:text="${n.title}">Title</strong>
+          <span class="small text-muted" th:text="${#temporals.format(n.createdAt, 'dd MMM yyyy, HH:mm')}">time</span></div>
+        <div class="text-muted" th:text="${n.message}">message</div>
+        <span class="badge text-bg-primary" th:if="${!n.read}">New</span>
+      </button>
+    </form>
+    <div class="empty-state" th:if="${page.empty}"><i class="bi bi-bell-slash"></i>No notifications yet.</div>
+  </div>
+  <div th:replace="~{fragments/common :: pager(${page}, ${pagerUrl})}"></div>
+</main>
+</body>
+</html>

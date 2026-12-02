@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{layout/layout :: layout(~{::title}, ~{::main})}">
+<head><title>Employee | PeopleDesk</title></head>
+<body>
+<main>
+  <div class="card"><div class="card-body">
+    <h2 class="h5 mb-3" th:text="${editing ? 'Edit employee' : 'Add employee'}">Employee</h2>
+    <form th:action="${editing} ? @{/employees/{id}(id=${employee.id})} : @{/employees}" th:object="${form}" method="post"
+          enctype="multipart/form-data" class="row g-3 needs-validation" novalidate>
+      <div class="col-md-4">
+        <label class="form-label" for="employeeCode">Employee ID</label>
+        <input id="employeeCode" th:field="*{employeeCode}" class="form-control" th:readonly="${editing}" placeholder="Generated if left blank">
+        <div class="text-danger small" th:if="${#fields.hasErrors('employeeCode')}" th:errors="*{employeeCode}"></div>
+      </div>
+      <div class="col-md-8">
+        <label class="form-label required" for="fullName">Full name</label>
+        <input id="fullName" th:field="*{fullName}" class="form-control" maxlength="120" required>
+        <div class="text-danger small" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label required" for="email">Email</label>
+        <input id="email" type="email" th:field="*{email}" class="form-control" maxlength="150" required
+               data-verify-channel="EMAIL" th:attr="data-verified-value=${editing and employee.email != null ? employee.email : ''}">
+        <div class="text-danger small" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label required" for="mobile">Mobile</label>
+        <input id="mobile" th:field="*{mobile}" class="form-control" required pattern="^\+?[0-9]{10,15}$" placeholder="10 digits, e.g. 9876543210"
+               data-verify-channel="SMS" th:attr="data-verified-value=${editing and employee.mobile != null ? employee.mobile : ''}">
+        <div class="text-danger small" th:if="${#fields.hasErrors('mobile')}" th:errors="*{mobile}"></div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label required" for="departmentId">Department</label>
+        <select id="departmentId" th:field="*{departmentId}" class="form-select" required>
+          <option value="">Choose...</option>
+          <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.name}"></option>
+        </select>
+        <div class="text-danger small" th:if="${#fields.hasErrors('departmentId')}" th:errors="*{departmentId}"></div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="designation">Designation</label>
+        <input id="designation" th:field="*{designation}" class="form-control" maxlength="100">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="joiningDate">Joining date</label>
+        <input id="joiningDate" type="date" th:field="*{joiningDate}" class="form-control">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="managerId">Reporting manager</label>
+        <select id="managerId" th:field="*{managerId}" class="form-select">
+          <option value="">None</option>
+          <option th:each="m : ${managers}" th:value="${m.id}" th:text="${m.fullName + ' (' + m.employeeCode + ')'}"></option>
+        </select>
+      </div>
+      <div class="col-12">
+        <label class="form-label" for="address">Address</label>
+        <input id="address" th:field="*{address}" class="form-control" maxlength="300">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="photo">Profile photo (JPG or PNG, max 2 MB)</label>
+        <input id="photo" name="photo" type="file" class="form-control" accept="image/jpeg,image/png">
+      </div>
+      <div class="col-12 d-flex gap-2">
+        <button class="btn btn-primary">Save employee</button>
+        <a class="btn btn-outline-secondary" th:href="${editing} ? @{/employees/{id}(id=${employee.id})} : @{/employees}">Cancel</a>
+      </div>
+    </form>
+  </div></div>
+</main>
+</body>
+</html>
