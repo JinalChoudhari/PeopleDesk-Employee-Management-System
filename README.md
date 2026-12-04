@@ -5,18 +5,6 @@ Java 17 · Spring Boot 3.3 · Spring Security · Spring Data JPA · MySQL 8 · F
 Role-based HRMS with three roles (Admin, HR, Employee) and a separate page for every module.
 **This is the complete application** (all modules from the project synopsis).
 
-## What works now
-Login (username or email, lockout after 5 failures, forced first-login password change, forgot/reset by email link) ·
-role dashboards · employees (+ photo, search, filters, soft deactivate) · departments · user accounts and roles ·
-attendance (server-time check-in/out, monthly view, Admin/HR corrections with reason + audit) ·
-leave (apply, working-day counting, overlap and balance rules, approve/reject with comment, auto "Leave" attendance) ·
-tasks (assign, filters, progress + history, daily deadline/overdue reminders) · bell notifications ·
-announcements (company or department) · SMS (MSG91 or mock) · email (SMTP or console) · delivery log ·
-activity log · settings (company, work schedule, holidays, leave entitlements, two-step login switch) ·
-payroll (Admin: salaries, monthly generation for one employee / a department / everyone, manual deductions, net pay) ·
-payslips (employees see only their own: on screen, print, PDF) · reports with filters and Excel/PDF export ·
-compulsory email one-time-code second login step ·
-email ownership proof by emailed code and mobile ownership proof by SMS code before an employee, profile or account is saved.
 
 ## Requirements
 * JDK 17 (any 17+ works)
@@ -88,7 +76,3 @@ See `.env.example`. Secrets are never in source code. Key switches: `MAIL_MODE` 
 * **Locked out after wrong passwords**: wait 15 minutes or ask an Admin to unlock under *User accounts*.
 * Lombok errors like "cannot find symbol getX()": enable annotation processing (step 2).
 
-## Known limits (by design, per the synopsis)
-Absence is never marked automatically · no leave accrual/carry-forward · SMS "delivered" status is not tracked (needs provider webhooks) ·
-reminders assume one running instance · OTP is by email only (SMS OTP needs a separate DLT-approved template) ·
-payroll excludes PF/ESI/TDS, statutory compliance and bank transfers · report exports are capped at 5000 rows.
